@@ -1,0 +1,783 @@
+:root {
+    --work-gradient: linear-gradient(135deg, #FF6B6B 0%, #EE5253 100%);
+    --short-gradient: linear-gradient(135deg, #48DBFB 0%, #00D2D3 100%);
+    --long-gradient: linear-gradient(135deg, #1DD1A1 0%, #10AC84 100%);
+    --glass-bg: rgba(255, 255, 255, 0.15);
+    --glass-border: rgba(255, 255, 255, 0.2);
+    --text-primary: #FFFFFF;
+    --text-active: #FFFFFF;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Montserrat', sans-serif;
+}
+
+:root {
+    --card-max-width: 480px;
+    --timer-font-size: 5rem;
+    --circle-size: 300px;
+}
+
+/* 高分辨率屏幕适配 (如 1920*1200) */
+@media (min-width: 1600px) and (min-height: 900px) {
+    :root {
+        --card-max-width: 540px;
+        --timer-font-size: 6.5rem;
+        --circle-size: 360px;
+    }
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    /* 使用 Flex 居中 */
+    overflow-y: auto;
+    /* 允许纵向滚动 */
+    transition: background 0.5s ease;
+    color: var(--text-primary);
+    padding: 40px 0;
+    /* 增加上下安全间距，防止内容贴边 */
+}
+
+body.mode-work {
+    background: #FF6B6B;
+}
+
+body.mode-short {
+    background: #48DBFB;
+}
+
+body.mode-long {
+    background: #1DD1A1;
+}
+
+/* 动态背景背景 */
+.background-container {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    filter: blur(80px);
+}
+
+.blob {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0.6;
+    animation: move 20s infinite alternate;
+}
+
+.blob-1 {
+    width: 600px;
+    height: 600px;
+    background: rgba(255, 255, 255, 0.3);
+    top: -150px;
+    left: -150px;
+}
+
+.blob-2 {
+    width: 500px;
+    height: 500px;
+    background: rgba(255, 255, 255, 0.2);
+    bottom: -100px;
+    right: -100px;
+    animation-delay: -5s;
+}
+
+@keyframes move {
+    from {
+        transform: translate(0, 0) scale(1);
+    }
+
+    to {
+        transform: translate(100px, 50px) scale(1.1);
+    }
+}
+
+/* 主题变量 */
+body.theme-glass {
+    --glass-bg: rgba(255, 255, 255, 0.15);
+    --glass-border: rgba(255, 255, 255, 0.2);
+}
+
+body.theme-dark {
+    --glass-bg: rgba(0, 0, 0, 0.4);
+    --glass-border: rgba(255, 255, 255, 0.1);
+}
+
+body.theme-zen {
+    --glass-bg: rgba(255, 255, 240, 0.2);
+    --glass-border: rgba(255, 255, 255, 0.3);
+}
+
+/* 顶部控件 */
+.top-controls {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    position: relative;
+}
+
+.sound-controls,
+.theme-controls {
+    position: relative;
+}
+
+#ambient-btn,
+#theme-btn,
+#fullscreen-btn {
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.9);
+    /* 提高不透明度 */
+    cursor: pointer;
+    width: 35px;
+    height: 35px;
+    padding: 7px;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#ambient-btn:hover,
+#theme-btn:hover,
+#fullscreen-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    transform: scale(1.1);
+}
+
+.popover {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(10px);
+    border-radius: 12px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    z-index: 100;
+    min-width: 100px;
+    margin-top: 10px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+}
+
+.popover button {
+    background: transparent;
+    border: none;
+    color: white;
+    padding: 8px 12px;
+    text-align: left;
+    cursor: pointer;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    transition: background 0.2s ease;
+}
+
+.popover button:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.popover button.active {
+    background: rgba(255, 255, 255, 0.2);
+    font-weight: 600;
+}
+
+/* 玻璃卡片 */
+.glass-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: 40px;
+    padding: 2.5rem 3.5rem;
+    width: 95%;
+    max-width: var(--card-max-width);
+    text-align: center;
+    box-shadow: 0 25px 45px rgba(0, 0, 0, 0.1);
+    position: relative;
+    z-index: 1;
+    transition: all 0.5s ease;
+    margin: auto;
+    /* 关键：解决溢出遮挡 */
+}
+
+/* 模式切换 */
+.mode-switch {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 2.5rem;
+    background: rgba(0, 0, 0, 0.1);
+    padding: 6px;
+    border-radius: 20px;
+}
+
+.mode-btn {
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.7);
+    padding: 8px 20px;
+    border-radius: 15px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.3s ease;
+}
+
+.mode-btn.active {
+    background: rgba(255, 255, 255, 0.2);
+    color: #fff;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+}
+
+.mode-btn:hover:not(.active) {
+    color: #fff;
+}
+
+/* 计时器进度环 */
+.timer-circle-container {
+    position: relative;
+    width: var(--circle-size);
+    height: var(--circle-size);
+    margin: 0 auto 2.5rem;
+    transition: all 0.3s ease;
+}
+
+.timer-svg {
+    transform: rotate(-90deg);
+    width: 100%;
+    height: 100%;
+}
+
+.timer-bg {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.1);
+    stroke-width: 4;
+}
+
+.timer-bar {
+    fill: none;
+    stroke: #FFFFFF;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 282.7;
+    /* 2 * PI * 45 */
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 1s linear, stroke 0.5s ease;
+}
+
+.timer-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+}
+
+.timer-display h1 {
+    font-size: var(--timer-font-size);
+    font-weight: 800;
+    margin-bottom: 0px;
+    letter-spacing: -2px;
+    transition: font-size 0.3s ease;
+}
+
+.timer-display p {
+    font-size: 1.1rem;
+    font-weight: 300;
+    opacity: 0.8;
+}
+
+#quote-container {
+    margin-top: 1.5rem;
+    min-height: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 2rem;
+}
+
+#quote-text {
+    font-size: 0.95rem;
+    font-style: italic;
+    opacity: 0.6;
+    line-height: 1.4;
+    font-weight: 300;
+}
+
+.quote-fade {
+    animation: fadeIn 0.8s ease-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 顶部控制栏增强 */
+.theme-controls {
+    display: flex;
+    gap: 15px;
+}
+
+/* 按钮控制 */
+.controls {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.secondary-btns {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.secondary-btns .secondary-btn {
+    flex: 1;
+}
+
+#streak-counter {
+    background: rgba(255, 255, 255, 0.15);
+    padding: 10px 15px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    animation: bounce 0.5s ease;
+}
+
+@keyframes bounce {
+
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.15);
+    }
+}
+
+.primary-btn {
+    background: #FFFFFF;
+    color: #333;
+    border: none;
+    padding: 18px;
+    border-radius: 20px;
+    font-size: 1.3rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+}
+
+.primary-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 15px 25px rgba(0, 0, 0, 0.15);
+}
+
+.primary-btn:active {
+    transform: translateY(0);
+}
+
+.secondary-btn {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #fff;
+    padding: 12px;
+    border-radius: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.secondary-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* 任务清单样式 */
+.task-section {
+    margin-top: 2.5rem;
+    text-align: left;
+    background: rgba(255, 255, 255, 0.05);
+    padding: 1.5rem;
+    border-radius: 20px;
+}
+
+.task-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.task-header h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    opacity: 0.9;
+}
+
+#add-task-btn {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: white;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.2rem;
+    line-height: 1;
+    transition: all 0.2s ease;
+}
+
+#add-task-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: scale(1.1);
+}
+
+.task-input-container {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 1rem;
+}
+
+#new-task-input {
+    flex: 1;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+    padding: 8px 12px;
+    color: white;
+    outline: none;
+}
+
+#submit-task {
+    background: white;
+    color: #333;
+    border: none;
+    padding: 5px 12px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.85rem;
+}
+
+#task-list {
+    list-style: none;
+    max-height: 150px;
+    overflow-y: auto;
+}
+
+#task-list::-webkit-scrollbar {
+    width: 4px;
+}
+
+#task-list::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+}
+
+.task-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.task-item:last-child {
+    border-bottom: none;
+}
+
+.task-item input[type="checkbox"] {
+    accent-color: #FFF;
+    cursor: pointer;
+}
+
+.task-item span {
+    flex: 1;
+    font-size: 0.95rem;
+    transition: opacity 0.3s ease, text-decoration 0.3s ease;
+}
+
+.task-item.completed span {
+    text-decoration: line-through;
+    opacity: 0.5;
+}
+
+.delete-task {
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.5);
+    cursor: pointer;
+    font-size: 1rem;
+    transition: color 0.2s ease;
+}
+
+.delete-task:hover {
+    color: #FF6B6B;
+}
+
+/* 统计面板样式 */
+.stats-content {
+    max-width: 450px;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.stats-card {
+    background: rgba(0, 0, 0, 0.03);
+    padding: 1.5rem;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.stats-card:last-child {
+    grid-column: span 2;
+}
+
+.stats-label {
+    font-size: 0.85rem;
+    color: #666;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+
+.stats-value {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #1a1a1a;
+}
+
+/* 历史记录样式 */
+.history-section {
+    margin-top: 1.5rem;
+    text-align: left;
+}
+
+.history-section h3 {
+    font-size: 0.9rem;
+    color: #666;
+    margin-bottom: 0.8rem;
+}
+
+#history-list {
+    max-height: 120px;
+    overflow-y: auto;
+    border-top: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.history-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    font-size: 0.85rem;
+    border-bottom: 1px dotted rgba(0, 0, 0, 0.05);
+}
+
+.history-time {
+    color: #999;
+}
+
+.history-type {
+    font-weight: 600;
+}
+
+/* 礼花特效样式 */
+.confetti {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    top: -10px;
+    z-index: 2000;
+    border-radius: 2px;
+    pointer-events: none;
+    animation: confettiFall 3s linear forwards;
+}
+
+@keyframes confettiFall {
+    0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+    }
+
+    100% {
+        transform: translateY(100vh) rotate(720deg);
+        opacity: 0;
+    }
+}
+
+.modal-content.stats-content {
+    max-width: 500px;
+    /* 稍微调宽一点 */
+}
+
+/* Footer 布局 */
+.settings {
+    margin-top: 2rem;
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+}
+
+#settings-toggle,
+#stats-toggle {
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.5);
+    cursor: pointer;
+    width: 32px;
+    height: 32px;
+    transition: all 0.3s ease;
+}
+
+#settings-toggle:hover,
+#stats-toggle:hover {
+    color: #fff;
+    transform: scale(1.1);
+}
+
+#stats-toggle:hover {
+    transform: translateY(-3px);
+}
+
+/* 模态框样式 */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(10px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+
+.modal-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.modal-content {
+    background: rgba(255, 255, 255, 0.95);
+    padding: 2.5rem;
+    border-radius: 30px;
+    width: 90%;
+    max-width: 400px;
+    position: relative;
+    color: #333;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+}
+
+.modal-content h2 {
+    margin-bottom: 2rem;
+    font-weight: 800;
+    color: #1a1a1a;
+}
+
+.setting-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.setting-item label {
+    font-weight: 600;
+}
+
+.setting-item input {
+    width: 80px;
+    padding: 8px 12px;
+    border: 2px solid #eee;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 600;
+    text-align: center;
+    outline: none;
+    transition: border-color 0.3s ease;
+}
+
+.setting-item input:focus {
+    border-color: #FF6B6B;
+}
+
+.toggle-setting {
+    padding: 10px 0;
+}
+
+.toggle-setting input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+}
+
+.close-btn {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: transparent;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: #999;
+}
+
+.close-btn:hover {
+    color: #333;
+}
+
+/* 响应式 */
+@media (max-width: 480px) {
+    .glass-card {
+        padding: 2rem;
+    }
+
+    .timer-display h1 {
+        font-size: 4.5rem;
+    }
+}
